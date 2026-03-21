@@ -1,0 +1,3 @@
+[workspace]
+members = ["hearme-core", "hearme-cli"]
+resolver = "2"
