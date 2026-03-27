@@ -86,21 +86,39 @@ Troubleshooting section below.
 ## 5. Microphone permissions
 
 macOS requires explicit microphone access grants.
-The permission attaches to **the app that spawns the
+The permission attaches to **the GUI app that spawns the
 process**:
 
 - Running from Terminal.app: Terminal needs mic access
 - Running from Raycast: Raycast needs mic access
 - Running from a Shortcut: Shortcuts needs mic access
 
-On first run, macOS will show a permission dialog.
-Click Allow.
+**Important:** macOS may not prompt automatically.
+hearme uses cpal (CoreAudio), which does not always
+trigger the macOS permission dialog. If no prompt
+appears and recordings are silent, use ffmpeg to prime
+the permission for your terminal app:
 
-If you missed the dialog or denied it, go to:
+```sh
+brew install ffmpeg  # if not installed
+ffmpeg -f avfoundation -i ":default" -t 3 /tmp/mic-test.wav
+```
+
+This triggers the permission dialog. Grant access, then
+hearme will work from that app.
+
+**Will not work over SSH.** macOS silently denies mic
+access to processes without a GUI app ancestor. There
+is no error -- recordings will be silent. This also
+affects tmux if the tmux server was started from SSH.
+See [macOS mic permission discovery] for details.
+
+If the dialog appeared and you granted access, verify
+your app is listed in:
 
 **System Settings > Privacy & Security > Microphone**
 
-Find the relevant app and toggle it on.
+[macOS mic permission discovery]: ./discoveries/macos-mic-permission-silent-denial.md
 
 ## 6. Gatekeeper (unsigned binary)
 
@@ -223,6 +241,25 @@ device. Causes:
   Settings > Privacy & Security > Microphone.
 - No input device available. Check System Settings >
   Sound > Input.
+
+### Recording is silent (WAV file has correct duration but no audio)
+
+macOS is silently denying mic access. This is the most
+common setup issue. CoreAudio delivers zero samples
+instead of returning an error.
+
+Causes:
+- Your terminal/app is not in the Microphone permission
+  list. Use `ffmpeg -f avfoundation -i ":default" -t 3
+  /tmp/test.wav` to trigger the permission prompt.
+- You are running over SSH. Mic access requires a GUI
+  app ancestor. SSH will never work.
+- You are running in tmux where the tmux server was
+  started from SSH. Kill the server (`tmux kill-server`)
+  and restart it from a GUI terminal.
+
+See the [macOS mic permission discovery] for a full
+explanation.
 
 ### Transcription is slow
 
