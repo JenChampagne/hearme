@@ -322,13 +322,15 @@ DE-specific but the command is always the same.
 
 ### macOS
 
-Use Automator, Karabiner-Elements, or a tool like
-[skhd] to bind a hotkey to `hearme`. Example skhd
-config (`~/.skhdrc`):
+Use [Raycast], macOS Shortcuts, or a tool like [skhd]
+to bind a hotkey to `hearme`. An example Raycast Script
+Command is included at `scripts/hearme-raycast.sh`.
 
-```
-alt - v : hearme
-```
+For a complete walkthrough including build, permissions,
+and hotkey setup, see the [macOS setup guide].
+
+[macOS setup guide]: ./docs/macos-setup.md
+[Raycast]: https://www.raycast.com
 
 ### Clipboard Persistence
 
@@ -392,7 +394,7 @@ n/a = not applicable to that platform.
 | GPU: Metal | n/a | n/a | n/a | done | n/a |
 | GPU: Vulkan | done | done | done | done | done |
 | GPU: CUDA | done | done | done | n/a | done |
-| Hotkey binding | done | done | done | partial | not yet |
+| Hotkey binding | done | done | done | done | not yet |
 
 ### Platform Detail
 
@@ -409,8 +411,9 @@ is Wayland-native. Clipboard uses `wl-copy`.
 **macOS** builds and runs. Audio, transcription, and
 clipboard work. Daemon spawning uses Unix process groups
 (same as Linux). Metal acceleration available with the
-`whisper-metal` feature flag. Hotkey binding requires a
-third-party tool like skhd or Karabiner-Elements.
+`whisper-metal` feature flag. Hotkey binding works via
+Raycast Script Commands or macOS Shortcuts. See the
+[macOS setup guide] for details.
 
 **Windows** builds and runs for core functionality
 (audio, transcription, clipboard via arboard). Process
@@ -442,6 +445,9 @@ functional but not production-ready.
 - The `arboard` clipboard backend works natively without
   extra tools.
 - Notifications use the macOS notification center.
+- Microphone permission must be granted to whichever app
+  launches hearme (Terminal, Raycast, Shortcuts, etc.).
+- See the [macOS setup guide] for a full walkthrough.
 
 ### Windows
 
